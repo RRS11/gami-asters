@@ -1,4 +1,5 @@
 window.APP_CONFIG = {
+  maskMobileNumbers: false,
   // Google sheets published mode
   dataSources: {
     facilitiesCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTApSH-8bwDywBJjAkt7RNOvBnQ-Fl3R1mrE3856LyaNUVsU1B1jhLnI_Ku9JMAur0s7WJ-OsXFB1Cj/pub?gid=2074096875&single=true&output=csv",

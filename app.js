@@ -461,10 +461,6 @@ function maskIndianMobile(value) {
   return `${digits.slice(0, 2)}XXXXXX${digits.slice(-2)}`;
 }
 
-function hasUnmaskedMobileContext(...values) {
-  return values.some((value) => /aniket|society manager|Machindra Chaudhary|Mohite|Sawant|Ajit|Neelam| /i.test(String(value || "")));
-}
-
 function normalizeBadgeType(value) {
   const type = String(value || "").trim().toLowerCase();
   if (["info", "important", "danger", "new", "success"].includes(type)) {
@@ -531,7 +527,7 @@ function createPhoneLink(value) {
   return link;
 }
 
-function appendTextWithPhoneLinks(parent, value, fallbackText = "N/A", options = {}) {
+function appendTextWithPhoneLinks(parent, value, fallbackText = "N/A") {
   const text = value || fallbackText;
   if (!text) {
     parent.append(fallbackText);
@@ -539,6 +535,7 @@ function appendTextWithPhoneLinks(parent, value, fallbackText = "N/A", options =
   }
 
   let lastIndex = 0;
+  const maskMobileNumbers = window.APP_CONFIG?.maskMobileNumbers !== false;
   const matches = String(text).matchAll(PHONE_PATTERN);
 
   for (const match of matches) {
@@ -550,10 +547,10 @@ function appendTextWithPhoneLinks(parent, value, fallbackText = "N/A", options =
     if (match.index > lastIndex) {
       parent.append(String(text).slice(lastIndex, match.index));
     }
-    if (options.allowFullMobile) {
-      parent.appendChild(createPhoneLink(phoneText));
-    } else {
+    if (maskMobileNumbers) {
       parent.append(maskIndianMobile(phoneText));
+    } else {
+      parent.appendChild(createPhoneLink(phoneText));
     }
     lastIndex = match.index + phoneText.length;
   }
@@ -568,19 +565,19 @@ function appendTextWithPhoneLinks(parent, value, fallbackText = "N/A", options =
   }
 }
 
-function setTextWithPhoneLinks(element, value, fallbackText = "N/A", options = {}) {
+function setTextWithPhoneLinks(element, value, fallbackText = "N/A") {
   element.innerHTML = "";
-  appendTextWithPhoneLinks(element, value, fallbackText, options);
+  appendTextWithPhoneLinks(element, value, fallbackText);
 }
 
-function renderNumberedList(listEl, rawValue, fallbackText = "N/A", options = {}) {
+function renderNumberedList(listEl, rawValue, fallbackText = "N/A") {
   listEl.innerHTML = "";
   const points = splitIntoPoints(rawValue);
   const finalPoints = points.length ? points : [fallbackText];
 
   finalPoints.forEach((point) => {
     const li = document.createElement("li");
-    appendTextWithPhoneLinks(li, point, "N/A", options);
+    appendTextWithPhoneLinks(li, point);
     listEl.appendChild(li);
   });
 }
@@ -675,14 +672,11 @@ function renderManagementCommittee(list) {
     if (isTruthyFlag(member.imp)) {
       li.classList.add("important-item");
     }
-    const phoneOptions = {
-      allowFullMobile: hasUnmaskedMobileContext(member.name, member.role)
-    };
-    appendTextWithPhoneLinks(li, `${member.name} - ${member.role}`, "N/A", phoneOptions);
+    appendTextWithPhoneLinks(li, `${member.name} - ${member.role}`);
     appendBadge(li, member);
     if (member.contact) {
       li.append(" (");
-      appendTextWithPhoneLinks(li, member.contact, "N/A", phoneOptions);
+      appendTextWithPhoneLinks(li, member.contact);
       li.append(")");
     }
     fragment.appendChild(li);
@@ -734,14 +728,7 @@ function renderOperationsContacts(list) {
     appendBadge(scope, entry);
 
     const ownerLine = document.createElement("div");
-    appendTextWithPhoneLinks(
-      ownerLine,
-      `${entry.name || "N/A"} - ${entry.contact || "N/A"}`,
-      "N/A",
-      {
-        allowFullMobile: hasUnmaskedMobileContext(entry.name, entry.scope_of_work)
-      }
-    );
+    appendTextWithPhoneLinks(ownerLine, `${entry.name || "N/A"} - ${entry.contact || "N/A"}`);
 
     const hoursLine = document.createElement("div");
     appendTextWithPhoneLinks(hoursLine, `Hours: ${entry.office_hours || "N/A"}`);

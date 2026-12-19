@@ -1,4 +1,5 @@
 window.APP_CONFIG = {
+  maskMobileNumbers: false,
   // Prefer per-section CSV files (one CSV per home card).
   dataSources: {
     facilitiesCsvUrl: "./data/facilities.csv",

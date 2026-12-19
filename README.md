@@ -4,6 +4,12 @@ Self-hosted single-page site for society facility information.
 
 Current default setup is **Google Sheet CSV mode**. Local CSV mode is still supported by switching the commented `dataSources` block in `config.js`.
 
+## Mobile number display
+
+`maskMobileNumbers: false` in `config.js` displays recognized Indian mobile numbers as tap-to-call links. Set it to `true` and reload the page to display them as plain text with only the first and last two digits visible, for example `98XXXXXX42`. If the setting is omitted, the app masks the numbers.
+
+This setting controls display on the page. Full numbers in a published CSV remain accessible through that CSV.
+
 ## Quick Start
 
 `config.js` is already configured to use published Google Sheet CSV URLs for:
